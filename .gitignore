@@ -6,3 +6,4 @@ __pycache__/
 
 # PhoNumSpy output
 *_results.txt
+targets.txt

@@ -25,6 +25,28 @@ pip install -r requirements.txt
 python PhoNumSpy.py
 ```
 
+# Setting the target number
+
+The tool takes a number three ways, in this order of precedence:
+
+1. **Command line** — `python PhoNumSpy.py +16502530000`
+2. **`targets.txt`** — one number per line, blank lines and `#` comments
+   ignored. Copy `targets.example.txt` to `targets.txt` and put your number in
+   it. Only the first number is used; the file is gitignored so your test
+   numbers never get committed.
+3. **Interactive prompt** — used when neither of the above has a number.
+
+```
+# targets.txt
++16502530000
+```
+
+Run it without typing a number and it picks up whatever is in the file:
+
+```
+python PhoNumSpy.py
+```
+
 # Search backends
 
 Searches run through whichever provider is configured, in this order:

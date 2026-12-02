@@ -2,6 +2,7 @@ import phonenumbers
 import requests
 import pyfiglet
 import time
+import sys
 from phonenumbers.phonenumberutil import region_code_for_number
 from phonenumbers import geocoder, carrier, timezone
 import os
@@ -26,7 +27,45 @@ def safe_search(term, limit=10):
         print(f"[-] Search unavailable for {term!r}: {exc}")
         return []
 
-maininput = input("Input the target phone number using this format: +(prefix)(phonenumber) ES: +447455869664\n-->")
+TARGETS_FILE = "targets.txt"
+
+
+def read_targets_file(path=TARGETS_FILE):
+    """Numbers from targets.txt: one per line, blank lines and # comments ignored."""
+    if not os.path.exists(path):
+        return []
+    numbers = []
+    with open(path, "r", encoding="utf-8") as handle:
+        for line in handle:
+            entry = line.strip()
+            if entry and not entry.startswith("#"):
+                numbers.append(entry)
+    return numbers
+
+
+def choose_target():
+    """Command line wins, then targets.txt, then an interactive prompt."""
+    from_args = [arg for arg in sys.argv[1:] if not arg.startswith("-")]
+    if from_args:
+        if len(from_args) > 1:
+            print(f"[!] Only the first number is used; ignoring {from_args[1:]}")
+        print(f"[+] Target from command line: {from_args[0]}")
+        return from_args[0]
+
+    from_file = read_targets_file()
+    if from_file:
+        if len(from_file) > 1:
+            print(f"[!] {TARGETS_FILE} has {len(from_file)} numbers; using the first.")
+        print(f"[+] Target from {TARGETS_FILE}: {from_file[0]}")
+        return from_file[0]
+
+    print(f"[i] No {TARGETS_FILE} found (or it is empty); asking instead.")
+    return input(
+        "Input the target phone number using this format: +(prefix)(phonenumber) ES: +447455869664\n-->"
+    )
+
+
+maininput = choose_target()
 lookuptarget = maininput.strip("+")
 fileoutput = open(f"{maininput}_results.txt", "w")
 fileoutput.write("\n")
