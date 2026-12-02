@@ -27,6 +27,28 @@ def safe_search(term, limit=10):
         print(f"[-] Search unavailable for {term!r}: {exc}")
         return []
 
+
+def number_forms(maininput):
+    """The digit strings that count as a real hit for this number.
+
+    Search engines happily match fragments of a number (an eBay item id that
+    shares a few digits), so every result is checked against these forms before
+    it is reported.
+    """
+    digits = "".join(ch for ch in maininput if ch.isdigit())
+    forms = {digits}
+    if digits.startswith("00"):
+        forms.add(digits[2:])
+    if len(digits) > 9:
+        forms.add(digits[-9:])  # national part without the trunk/country prefix
+    return {form for form in forms if len(form) >= 9}
+
+
+def mentions_number(url, forms):
+    """True when the URL actually contains the number, not just similar digits."""
+    url_digits = "".join(ch for ch in url if ch.isdigit())
+    return any(form in url_digits for form in forms)
+
 TARGETS_FILE = "targets.txt"
 
 
@@ -67,6 +89,7 @@ def choose_target():
 
 maininput = choose_target()
 lookuptarget = maininput.strip("+")
+forms = number_forms(maininput)
 fileoutput = open(f"{maininput}_results.txt", "w")
 fileoutput.write("\n")
 fileoutput.write(Ascii_Art)
@@ -132,11 +155,13 @@ fileoutput.write("\n")
 fileoutput.write("--------------------------")
 fileoutput.write("\n")
 fileoutput.write("\n")
-footprintsearch = ""
+footprint_hits = []
 for footprintsearch in safe_search(lookuptarget, 10):
-    print(f"[+] Result found on: {footprintsearch}")
-    fileoutput.write(f"{footprintsearch}\n")
-if footprintsearch == "":
+    if mentions_number(footprintsearch, forms):
+        footprint_hits.append(footprintsearch)
+        print(f"[+] Result found on: {footprintsearch}")
+        fileoutput.write(f"{footprintsearch}\n")
+if not footprint_hits:
     print("[-] No web footprint found")
     fileoutput.write("[-] No web footprint found")
 print("\n")
@@ -159,16 +184,17 @@ with open("websites.txt", "r") as extractedwebsites:
 
 i = 0
 query = ""
-querysearch = ""
+site_hits = 0
 while i < len(varwebsites):
-    query = f"allinurl:{varwebsites[i]} {lookuptarget}"
-    for querysearch in safe_search(query, 1):
+    query = f"site:{varwebsites[i]} {lookuptarget}"
+    for querysearch in safe_search(query, 5):
+        if not mentions_number(querysearch, forms):
+            continue
+        site_hits += 1
         print(f"[+] Result found: {querysearch}")
         fileoutput.write(f"{querysearch}\n")
-    if querysearch == "":
-        pass
     i += 1
-if querysearch == "":
+if site_hits == 0:
     print("[-] No result found")
     fileoutput.write("[-] No result found")
 print("\n")

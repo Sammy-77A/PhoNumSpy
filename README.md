@@ -47,6 +47,19 @@ Run it without typing a number and it picks up whatever is in the file:
 python PhoNumSpy.py
 ```
 
+# Reading the results
+
+Every result is checked before it is reported: the URL must contain the number
+itself (full international digits, or the 9-digit national part), because search
+engines otherwise match lookalike fragments and return things like eBay item ids
+or a USPS tracking page. A section that says `[-] No web footprint found` or
+`[-] No result found` means nothing on the web references this number, which is
+the normal case for a private mobile number.
+
+What the tool does **not** see: pages that mention the number only in their body
+text rather than in the URL. Finding those needs each result page to be fetched
+and searched, which is slower and more likely to be blocked.
+
 # Search backends
 
 Searches run through whichever provider is configured, in this order:
