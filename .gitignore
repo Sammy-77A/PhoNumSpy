@@ -1,0 +1,8 @@
+# virtual env and bytecode
+.venv/
+.venv-check/
+__pycache__/
+*.pyc
+
+# PhoNumSpy output
+*_results.txt

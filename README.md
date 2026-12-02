@@ -22,5 +22,39 @@ cd PhoNumSpy
 pip install -r requirements.txt
 
 # run the program
-python PhoNumSpy
+python PhoNumSpy.py
 ```
+
+# Search backends
+
+Searches run through whichever provider is configured, in this order:
+
+| Backend | Credentials | Free tier |
+| --- | --- | --- |
+| Brave Search API | `BRAVE_API_KEY` | ~2,000 queries/month |
+| Google Programmable Search | `GOOGLE_API_KEY` + `GOOGLE_CSE_ID` | 100 queries/day |
+| DuckDuckGo | none needed | no quota, throttled |
+
+With no keys set it uses DuckDuckGo. If a configured backend errors (bad key,
+quota, rate limit) it falls through to the next one, so a single provider can
+never stop a run.
+
+```
+# force one backend, or set a custom fallback order
+set PHONUMSPY_ENGINE=brave
+set PHONUMSPY_ENGINE=google,ddg
+
+# query every configured backend and merge the results (uses quota faster)
+set PHONUMSPY_SEARCH_MODE=all
+```
+
+Each run spends one query for the footprint plus one per line in
+`websites.txt` (14 by default), so about 15 queries per run.
+
+## Notes on this fork
+
+The upstream script could not run as published: it imported
+`googlesearch-python` (a syntax error), listed `time` and the removed
+`googlesearch` package in `requirements.txt`, and called the old 1.0 search API.
+Those are fixed here, and search now goes through `search_backends.py`.
+

@@ -2,18 +2,30 @@ import phonenumbers
 import requests
 import pyfiglet
 import time
-from googlesearch import search
 from phonenumbers.phonenumberutil import region_code_for_number
 from phonenumbers import geocoder, carrier, timezone
 import os
-import googlesearch-python
+from search_backends import search, active_engine, available_backends, BackendError
 print("\n")
 Ascii_Art = pyfiglet.figlet_format("PhoNumSpy")
 print(Ascii_Art)
 version = "Version 1.0"
 print(version)
+engines = available_backends()
+print(f"Search backend: {engines[0] if engines else 'none configured'}")
+if len(engines) > 1:
+    print(f"Fallbacks: {', '.join(engines[1:])}")
 print("\n")
 time.sleep(1)
+
+def safe_search(term, limit=10):
+    """Run one query, returning [] instead of crashing when search is blocked."""
+    try:
+        return search(term, limit)
+    except BackendError as exc:
+        print(f"[-] Search unavailable for {term!r}: {exc}")
+        return []
+
 maininput = input("Input the target phone number using this format: +(prefix)(phonenumber) ES: +447455869664\n-->")
 lookuptarget = maininput.strip("+")
 fileoutput = open(f"{maininput}_results.txt", "w")
@@ -82,7 +94,7 @@ fileoutput.write("--------------------------")
 fileoutput.write("\n")
 fileoutput.write("\n")
 footprintsearch = ""
-for footprintsearch in search(lookuptarget, tld="co.in", num=10, stop=10, pause=2):
+for footprintsearch in safe_search(lookuptarget, 10):
     print(f"[+] Result found on: {footprintsearch}")
     fileoutput.write(f"{footprintsearch}\n")
 if footprintsearch == "":
@@ -111,7 +123,7 @@ query = ""
 querysearch = ""
 while i < len(varwebsites):
     query = f"allinurl:{varwebsites[i]} {lookuptarget}"
-    for querysearch in search(query, tld="co.in", num=1, stop=1, pause=0):
+    for querysearch in safe_search(query, 1):
         print(f"[+] Result found: {querysearch}")
         fileoutput.write(f"{querysearch}\n")
     if querysearch == "":
