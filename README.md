@@ -29,11 +29,11 @@ python PhoNumSpy.py
 
 Searches run through whichever provider is configured, in this order:
 
-| Backend | Credentials | Free tier |
+| Backend | Credentials | Allowance |
 | --- | --- | --- |
-| Brave Search API | `BRAVE_API_KEY` | ~2,000 queries/month |
-| Google Programmable Search | `GOOGLE_API_KEY` + `GOOGLE_CSE_ID` | 100 queries/day |
-| DuckDuckGo | none needed | no quota, throttled |
+| Brave Search API | `BRAVE_API_KEY` | `$5` monthly credit = ~1,000 queries; **credit card required** |
+| Google Programmable Search | `GOOGLE_API_KEY` + `GOOGLE_CSE_ID` | 100 queries/day free, no card |
+| DuckDuckGo | none needed | no quota, but throttled and less reliable |
 
 With no keys set it uses DuckDuckGo. If a configured backend errors (bad key,
 quota, rate limit) it falls through to the next one, so a single provider can

@@ -2,7 +2,7 @@
 
 One interface, three providers, chosen by whichever credentials exist:
 
-    Brave Search API   BRAVE_API_KEY                          (free ~2k queries/month)
+    Brave Search API   BRAVE_API_KEY        ($5 monthly credit, card required)
     Google CSE         GOOGLE_API_KEY + GOOGLE_CSE_ID         (free 100 queries/day)
     DuckDuckGo         no credentials at all                  (no quota, throttled)
 
@@ -64,7 +64,10 @@ def _brave(query, limit):
     if response.status_code == 401:
         raise BackendError("Brave rejected the key (401): check BRAVE_API_KEY")
     if response.status_code == 429:
-        raise BackendError("Brave rate limit hit (429): free tier is ~1 query/second")
+        raise BackendError(
+            "Brave quota or rate limit hit (429): the $5 monthly credit is about "
+            "1,000 requests; check the plan dashboard"
+        )
     if response.status_code != 200:
         raise BackendError(f"Brave returned HTTP {response.status_code}")
     data = response.json()
